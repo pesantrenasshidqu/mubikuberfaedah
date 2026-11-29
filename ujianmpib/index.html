@@ -8,7 +8,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
   <div class="max-w-3xl mx-auto px-4 py-8">
-    <!-- Header -->
     <div class="bg-emerald-700 text-white rounded-2xl p-6 shadow-md mb-6">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div>
@@ -16,33 +15,30 @@
           <h1 class="text-2xl font-bold mt-2">Checklist UAS Kelas MPI 3B</h1>
           <p class="text-emerald-100 text-sm mt-1">Pilih nama Anda, centang mata kuliah yang sudah selesai, lalu klik Simpan.</p>
         </div>
-        <button onclick="loadData()" class="bg-white/15 hover:bg-white/25 text-white text-sm px-3.5 py-2 rounded-xl transition">
+        <button id="btn-refresh" type="button" class="bg-white/15 hover:bg-white/25 text-white text-sm px-3.5 py-2 rounded-xl transition">
           ↻ Refresh Data
         </button>
       </div>
     </div>
 
-    <!-- Tab Navigation -->
     <div class="flex gap-2 mb-6 bg-slate-200/70 p-1 rounded-xl">
-      <button id="tab-form" onclick="switchTab('form')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition">
+      <button id="tab-form" type="button" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition">
         Isi Checklist Saya
       </button>
-      <button id="tab-rekap" onclick="switchTab('rekap')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+      <button id="tab-rekap" type="button" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
         Rekap Satu Kelas (<span id="total-students">0</span>)
       </button>
     </div>
 
-    <!-- Loading Indicator -->
     <div id="loader" class="text-center py-12 text-slate-500">
       <div class="inline-block w-7 h-7 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-2"></div>
       <p class="text-sm">Memuat data kelas...</p>
     </div>
 
-    <!-- View 1: Individual Checklist -->
     <div id="view-form" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <label for="student-select" class="block text-sm font-semibold text-slate-700 mb-2">Pilih Nama Mahasiswa:</label>
-        <select id="student-select" onchange="renderChecklist()" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium">
+        <select id="student-select" class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium">
           <option value="">-- Pilih Nama Anda --</option>
         </select>
       </div>
@@ -60,14 +56,13 @@
 
         <div id="tasks-list" class="space-y-2.5"></div>
 
-        <button id="save-btn" onclick="saveChecklist()" class="mt-6 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+        <button id="save-btn" type="button" class="mt-6 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
           Simpan Progres Saya
         </button>
         <p id="save-status" class="text-center text-xs mt-2.5 font-medium hidden"></p>
       </div>
     </div>
 
-    <!-- View 2: Class Recap -->
     <div id="view-rekap" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -86,32 +81,26 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwELsturxkKSFxpRjaelFQlQRmSa-Or781RmZhJjzxxSr0DWkDybfqbRSt7RlpOfhDSxA/exec';
-
     let appData = { tasks: [], students: [] };
 
-    async function loadData() {
-      document.getElementById('loader').classList.remove('hidden');
-      document.getElementById('view-form').classList.add('hidden');
-      document.getElementById('view-rekap').classList.add('hidden');
+    function switchTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('view-form').classList.toggle('hidden', !isForm);
+      document.getElementById('view-rekap').classList.toggle('hidden', isForm);
 
-      try {
-        const res = await fetch(SCRIPT_URL);
-        appData = await res.json();
-        populateDropdown();
-        renderRecap();
-        document.getElementById('total-students').textContent = appData.students.length;
+      document.getElementById('tab-form').className = isForm
+        ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition'
+        : 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
 
-        const savedName = localStorage.getItem('mpi3b_selected_name');
-        if (savedName) {
-          document.getElementById('student-select').value = savedName;
-          renderChecklist();
-        }
-      } catch (err) {
-        alert('Gagal memuat data. Pastikan akses deployment Apps Script sudah disetel ke Anyone.');
-      } finally {
-        document.getElementById('loader').classList.add('hidden');
-        switchTab('form');
-      }
+      document.getElementById('tab-rekap').className = !isForm
+        ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition'
+        : 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function updateBadge() {
+      const checkboxes = document.querySelectorAll('#tasks-list input[type="checkbox"]');
+      const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+      document.getElementById('progress-badge').textContent = `${checkedCount} / ${appData.tasks.length} Selesai`;
     }
 
     function populateDropdown() {
@@ -137,6 +126,8 @@
 
       localStorage.setItem('mpi3b_selected_name', name);
       const student = appData.students.find(s => s.name === name);
+      if (!student) return;
+
       document.getElementById('selected-name').textContent = student.name;
       document.getElementById('last-updated').textContent = `Update terakhir: ${student.updatedAt}`;
 
@@ -153,13 +144,14 @@
         }`;
 
         label.innerHTML = `
-          <input type="checkbox" data-idx="${idx}" ${isChecked ? 'checked' : ''} onchange="updateBadge()"
+          <input type="checkbox" data-idx="${idx}" ${isChecked ? 'checked' : ''}
             class="mt-0.5 w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600" />
           <div class="flex-1 text-sm">
             <span class="${isChecked ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${task}</span>
             ${isNotReady ? '<span class="ml-1.5 inline-block text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold">Menunggu Dosen</span>' : ''}
           </div>
         `;
+        label.querySelector('input').addEventListener('change', updateBadge);
         listEl.appendChild(label);
       });
 
@@ -167,10 +159,53 @@
       container.classList.remove('hidden');
     }
 
-    function updateBadge() {
-      const checkboxes = document.querySelectorAll('#tasks-list input[type="checkbox"]');
-      const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
-      document.getElementById('progress-badge').textContent = `${checkedCount} / ${appData.tasks.length} Selesai`;
+    function renderRecap() {
+      const tbody = document.getElementById('rekap-body');
+      tbody.innerHTML = '';
+
+      appData.students.forEach(s => {
+        const pct = Math.round((s.completed / appData.tasks.length) * 100);
+        const isDone = s.completed === appData.tasks.length;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-medium text-slate-800">${s.name}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+              isDone ? 'bg-emerald-100 text-emerald-800' : s.completed > 0 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'
+            }">
+              ${s.completed}/${appData.tasks.length} (${pct}%)
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right text-xs text-slate-400">${s.updatedAt}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadData() {
+      document.getElementById('loader').classList.remove('hidden');
+      document.getElementById('view-form').classList.add('hidden');
+      document.getElementById('view-rekap').classList.add('hidden');
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        appData = await res.json();
+        populateDropdown();
+        renderRecap();
+        document.getElementById('total-students').textContent = appData.students.length;
+
+        const savedName = localStorage.getItem('mpi3b_selected_name');
+        if (savedName) {
+          document.getElementById('student-select').value = savedName;
+          renderChecklist();
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Gagal memuat data dari Google Sheets. Pastikan deployment Apps Script berstatus Anyone.');
+      } finally {
+        document.getElementById('loader').classList.add('hidden');
+        switchTab('form');
+      }
     }
 
     async function saveChecklist() {
@@ -204,7 +239,8 @@
         statusEl.textContent = '✓ Progres berhasil disimpan!';
         statusEl.className = 'text-center text-xs mt-2.5 font-semibold text-emerald-600';
       } catch (err) {
-        statusEl.textContent = '✕ Gagal menyimpan. Coba periksa koneksi internet.';
+        console.error(err);
+        statusEl.textContent = '✕ Gagal menyimpan. Periksa koneksi internet.';
         statusEl.className = 'text-center text-xs mt-2.5 font-semibold text-red-600';
       } finally {
         btn.disabled = false;
@@ -213,38 +249,13 @@
       }
     }
 
-    function renderRecap() {
-      const tbody = document.getElementById('rekap-body');
-      tbody.innerHTML = '';
+    document.getElementById('tab-form').addEventListener('click', () => switchTab('form'));
+    document.getElementById('tab-rekap').addEventListener('click', () => switchTab('rekap'));
+    document.getElementById('btn-refresh').addEventListener('click', loadData);
+    document.getElementById('student-select').addEventListener('change', renderChecklist);
+    document.getElementById('save-btn').addEventListener('click', saveChecklist);
 
-      appData.students.forEach(s => {
-        const pct = Math.round((s.completed / appData.tasks.length) * 100);
-        const isDone = s.completed === appData.tasks.length;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-3 px-4 font-medium text-slate-800">${s.name}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
-              isDone ? 'bg-emerald-100 text-emerald-800' : s.completed > 0 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'
-            }">
-              ${s.completed}/${appData.tasks.length} (${pct}%)
-            </span>
-          </td>
-          <td class="py-3 px-4 text-right text-xs text-slate-400">${s.updatedAt}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function switchTab(tab) {
-      const isForm = tab === 'form';
-      document.getElementById('view-form').classList.toggle('hidden', !isForm);
-      document.getElementById('view-rekap').classList.toggle('hidden', isForm);
-
-      document.getElementById('tab-form').className = isForm
-        ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition'
-        : 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
-
-      document.getElementById('tab-rekap').className = !isForm
-        ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition'
-        : '
+    loadData();
+  </script>
+</body>
+</html>
