@@ -13,20 +13,26 @@
     #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
     #bg-shade { position: fixed; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(5,8,24,.35), rgba(5,8,24,.55)); }
     @media (prefers-reduced-motion: reduce) { #bg-video { display: none; } }
-    /* Fallback bintang animasi jika video gagal */
-    @keyframes twinkle { 0%,100%{opacity:.7}50%{opacity:.2} }
-    #bg-stars { position:fixed;inset:0;z-index:-3;background:#07091a;overflow:hidden;pointer-events:none; }
+    /* Fallback: langit malam bergradasi + bintang besar berkelip (selalu tampil, tanpa JS/video) */
+    @keyframes twinkle { 0%,100%{opacity:1}50%{opacity:.25} }
+    @keyframes driftglow { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+    #bg-stars {
+      position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;
+      background:linear-gradient(120deg,#1a1033,#0b1540,#2a1245,#0b1540);
+      background-size:400% 400%;animation:driftglow 18s ease-in-out infinite;
+    }
     #bg-stars::before,#bg-stars::after {
       content:'';position:absolute;inset:0;
-      background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),
-        radial-gradient(1px 1px at 80% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 50% 60%,#c8b6ff,transparent),
-        radial-gradient(1px 1px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 70% 50%,#fff,transparent),
-        radial-gradient(1px 1px at 35% 15%,#fff,transparent),radial-gradient(2px 2px at 90% 70%,#a8d4ff,transparent),
-        radial-gradient(1px 1px at 60% 85%,#fff,transparent),radial-gradient(1px 1px at 15% 45%,#fff,transparent),
-        radial-gradient(1.5px 1.5px at 45% 35%,#fff,transparent);
-      background-size:600px 400px;animation:twinkle 4s ease-in-out infinite;
+      background-image:radial-gradient(2.5px 2.5px at 20% 30%,#fff,transparent),
+        radial-gradient(2px 2px at 80% 10%,#fff,transparent),radial-gradient(3px 3px at 50% 60%,#d9c8ff,transparent),
+        radial-gradient(2px 2px at 10% 80%,#fff,transparent),radial-gradient(2.5px 2.5px at 70% 50%,#fff,transparent),
+        radial-gradient(2px 2px at 35% 15%,#fff,transparent),radial-gradient(3.5px 3.5px at 90% 70%,#aee0ff,transparent),
+        radial-gradient(2px 2px at 60% 85%,#fff,transparent),radial-gradient(2px 2px at 15% 45%,#fff,transparent),
+        radial-gradient(3px 3px at 45% 35%,#fff,transparent),radial-gradient(2px 2px at 25% 65%,#fff,transparent),
+        radial-gradient(2.5px 2.5px at 95% 40%,#fff,transparent);
+      background-size:500px 350px;animation:twinkle 2.5s ease-in-out infinite;
     }
-    #bg-stars::after { background-size:800px 500px;animation-delay:2s;animation-duration:6s; }
+    #bg-stars::after { background-size:700px 450px;animation-delay:1.2s;animation-duration:3.5s;opacity:.8; }
 
     .urgent { animation: pulse-soft 1.2s ease-in-out infinite; }
   </style>
